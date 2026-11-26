@@ -7,6 +7,7 @@ const {getStorage} = require("firebase-admin/storage");
 const {onDocumentWritten} = require("firebase-functions/v2/firestore");
 const {verifiedPhoneCandidates} = require("./identity");
 initializeApp();
+Object.assign(exports, require("./smsc"));
 
 exports.finalizeBuyerPhoneSignIn = onCall({region: "us-central1", maxInstances: 5}, async (request) => {
   let proof;

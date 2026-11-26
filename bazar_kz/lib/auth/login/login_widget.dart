@@ -3,6 +3,7 @@ import '/components/legal_links.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/index.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/material.dart';
 
 class LoginWidget extends StatefulWidget {
@@ -33,6 +34,10 @@ class _LoginWidgetState extends State<LoginWidget> {
       await BuyerPhoneSignIn.sendCode(_phone.text);
       FFAppState().phone = BuyerPhoneSignIn.phone;
       if (mounted) context.pushNamed(SmsVerificationWidget.routeName);
+    } on FirebaseFunctionsException catch (e) {
+      if (mounted)
+        setState(() => _error =
+            e.message ?? 'Не удалось отправить SMS. Попробуйте позже.');
     } on FirebaseAuthException catch (e) {
       if (mounted)
         setState(() => _error = switch (e.code) {
@@ -76,7 +81,7 @@ class _LoginWidgetState extends State<LoginWidget> {
                           onSubmitted: (_) => _send()),
                       const SizedBox(height: 16),
                       const Text(
-                          'Google отправит SMS с кодом для входа. Номер передаётся Google для проверки и защиты от злоупотреблений.'),
+                          'Код входа придёт через SMSC.kz. Номер обрабатывается SMSC.kz для доставки SMS и Google Firebase для входа. Код действует 5 минут.'),
                       const SizedBox(height: 16),
                       if (_error != null)
                         Text(_error!,
